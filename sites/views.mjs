@@ -66,24 +66,35 @@ ${data.Error ? `
   focus: (data) => `
 ${views.page_start(data)}
 ${views.flash(data)}
+<section class="focus-header">
+  <div class="focus-header__copy">
+    <a class="focus-header__back" href="/">Back to all stores</a>
+    <h1>${escape(data.Store.Name)}</h1>
+  </div>
+</section>
+${data.Store.Archived ? "" : `
+<section class="utility-panel focus-add">
+  <form action="/items" method="post" class="utility-form" data-async-form
+        data-refresh-targets="#focus-panel" data-reset-on-success="true"
+        data-continue-entry="true" data-message-target="#focus-add-message">
+    <input type="hidden" name="store_id" value="${escape(data.Store.ID)}">
+    <input type="hidden" name="redirect_to" value="/stores/${escape(data.Store.ID)}/focus">
+    <label for="focus-add-name" class="field-label">Add an item</label>
+    <div class="focus-add__entry">
+      <input id="focus-add-name" name="name" type="text" placeholder="Eggs"
+             required autocomplete="off" enterkeyhint="go">
+      <button class="primary-button" type="submit">Add</button>
+    </div>
+    <span id="focus-add-message" class="inline-message" role="status"></span>
+  </form>
+</section>
+`}
 <section id="focus-panel" data-poll-url="/stores/${escape(data.Store.ID)}/focus?fragment=1" data-poll-interval="${escape(data.PollSeconds)}">
   ${views.focus_fragment(data)}
 </section>
 ${views.page_end(data)}
 `,
   focus_fragment: (data) => `
-<section class="focus-header">
-  <div class="focus-header__copy">
-    <a class="focus-header__back" href="/">Back to all stores</a>
-    <div class="focus-header__title-group">
-      <h1>${escape(data.Store.Name)}</h1>
-      <p class="section-banner__copy">Keep this stop tight and clear items as they go into the cart.</p>
-    </div>
-  </div>
-  <div class="focus-header__meta">
-    <span class="count-chip count-chip--inverted">${escape(data.Items.length)} left</span>
-  </div>
-</section>
 ${!(data.Items.length) ? `
 <section class="empty-panel">
   <h2>This stop is clear</h2>
@@ -91,6 +102,7 @@ ${!(data.Items.length) ? `
 </section>
 ` : `
 <div class="focus-stack">
+  <span class="count-chip focus-list-count">${escape(data.Items.length)} left</span>
   ${data.Items.map((row1) => `
   <article class="item-row item-row--focus">
     <div class="item-row__main">
@@ -170,7 +182,7 @@ ${views.topbar(data)}
     <p class="section-banner__copy">Keep each store separate so the run is faster once you are out the door.</p>
   </div>
   <div class="section-banner__aside">
-    <span class="count-chip">${data.Groups.length ? `${escape(data.Groups.length)} active store${(data.Groups.length !== 1) ? `s` : ""}` : `No active stores`}</span>
+    <span class="count-chip">${data.Groups.length ? `${escape(data.Groups.length)} store${(data.Groups.length !== 1) ? `s` : ""}` : `No active stores`}</span>
   </div>
 </section>
 ${views.flash(data)}
@@ -217,8 +229,8 @@ ${views.page_end(data)}
   items_fragment: (data) => `
 ${!(data.Groups.length) ? `
 <section class="empty-panel">
-  <h2>No items on deck</h2>
-  <p>Add an item and assign a store to build the next run.</p>
+  <h2>No stores yet</h2>
+  <p><a href="/stores">Add a store</a> to start your list.</p>
 </section>
 ` : `
 <div class="list-stack">
@@ -234,7 +246,7 @@ ${!(data.Groups.length) ? `
         </div>
       </div>
       <div class="button-row">
-        <a class="secondary-button" href="/stores/${escape(row1.StoreID)}/focus">Focus view</a>
+        <a class="secondary-button" href="/stores/${escape(row1.StoreID)}/focus">${row1.Items.length ? "Focus view" : "Add item"}</a>
       </div>
     </div>
     <div class="item-stack">

@@ -124,7 +124,7 @@ async function readPage(url, db, member) {
       WHERE household_id = ? AND consumed_at IS NULL ORDER BY created_at DESC`, household);
   }
   if (view === "focus") {
-    data.Store = await db.prepare("SELECT id AS ID, name AS Name FROM stores WHERE household_id = ? AND id = ?")
+    data.Store = await db.prepare("SELECT id AS ID, name AS Name, archived AS Archived FROM stores WHERE household_id = ? AND id = ?")
       .bind(household, Number(focus[1])).first();
     if (!data.Store) return respond("Store not found.", 404);
   }
@@ -142,7 +142,9 @@ async function readPage(url, db, member) {
   if (view === "home") {
     data.Stores = data.Stores.filter((store) => !store.Archived);
     const groups = Map.groupBy(data.Items, (item) => item.StoreID);
-    data.Groups = Array.from(groups, ([StoreID, Items]) => ({ StoreID, Items, StoreName: Items[0].StoreName }));
+    data.Groups = data.Stores.map((store) => ({
+      StoreID: store.ID, StoreName: store.Name, Items: groups.get(store.ID) ?? [],
+    }));
   }
   return render(!tab || url.searchParams.get("fragment") === "1" ? fragment : view, data);
 }

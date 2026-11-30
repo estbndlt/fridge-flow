@@ -1065,3 +1065,25 @@ button:disabled {
     align-items: center;
   }
 }
+
+.focus-add {
+  margin-block: 1rem;
+}
+
+.focus-add__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.focus-add__entry input {
+  min-width: 0;
+}
+
+.focus-add .inline-message:empty {
+  display: none;
+}
+
+.focus-list-count {
+  justify-self: start;
+}

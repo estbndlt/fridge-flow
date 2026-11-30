@@ -29,6 +29,8 @@
     }
   };
 
+  const pendingEntries = new WeakSet();
+
   document.addEventListener("submit", async (event) => {
     const form = event.target;
     if (!(form instanceof HTMLFormElement) || !form.matches("[data-async-form]")) {
@@ -36,27 +38,47 @@
     }
 
     event.preventDefault();
+    const continuous = form.dataset.continueEntry === "true";
+    if (continuous && pendingEntries.has(form)) return;
+    if (continuous) {
+      pendingEntries.add(form);
+      form.elements.namedItem("name").focus();
+    }
     showMessage(form.dataset.messageTarget, "", false);
 
-    const response = await fetch(form.action, {
-      method: (form.method || "post").toUpperCase(),
-      body: new FormData(form),
-      headers: {
-        "X-FridgeFlow-Async": "1"
-      },
-      credentials: "same-origin"
-    });
+    const fields = new FormData(form);
+    const submittedName = fields.get("name");
+    let saved = false;
+    try {
+      const response = await fetch(form.action, {
+        method: (form.method || "post").toUpperCase(),
+        body: fields,
+        headers: {
+          "X-FridgeFlow-Async": "1"
+        },
+        credentials: "same-origin"
+      });
 
-    if (!response.ok) {
-      showMessage(form.dataset.messageTarget, await response.text(), true);
-      return;
+      if (!response.ok) {
+        showMessage(form.dataset.messageTarget, await response.text(), true);
+        return;
+      }
+
+      saved = true;
+      if (continuous) {
+        const input = form.elements.namedItem("name");
+        if (input.value === submittedName) input.value = "";
+        showMessage(form.dataset.messageTarget, `${String(submittedName).trim()} added.`, false);
+      } else if (form.dataset.resetOnSuccess === "true") {
+        form.reset();
+      }
+
+      await refreshTargets(form.dataset.refreshTargets);
+    } catch {
+      showMessage(form.dataset.messageTarget, saved ? "Item saved. Refresh to see it." : "Couldn’t reach the app. Try again.", true);
+    } finally {
+      if (continuous) pendingEntries.delete(form);
     }
-
-    if (form.dataset.resetOnSuccess === "true") {
-      form.reset();
-    }
-
-    await refreshTargets(form.dataset.refreshTargets);
   });
 
   document.querySelectorAll("[data-poll-url]").forEach((node) => {
