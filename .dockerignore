@@ -4,3 +4,8 @@
 .env.pi
 tmp
 node_modules
+.env*
+.dev.vars*
+.openai
+output
+dist

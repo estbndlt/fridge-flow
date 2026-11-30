@@ -144,3 +144,27 @@ If you enable a strict Cloudflare browser challenge on the app hostname, relax i
 ```bash
 go test ./...
 ```
+
+## ChatGPT Sites deployment
+
+The Sites version uses a Cloudflare Worker, D1, and Sign in with ChatGPT. Build it with
+`node sites/build.mjs` from the repository root. The Worker entry point is
+`dist/server/index.js` and the D1 migrations are in `drizzle/`.
+
+This repository tracks `.openai/hosting.example.json`. The live project mapping
+lives in the ignored `.openai/hosting.json` file locally and in the private
+Sites source repository. To register a new deployment, copy the example to
+`.openai/hosting.json` and add the `project_id` returned by Sites. Commit the
+populated manifest only in the private Sites source checkout used for publishing.
+
+Configure `FRIDGEFLOW_OWNER_EMAIL` as a Site runtime secret before publishing.
+The first visit from that ChatGPT email creates the household and binds the owner
+to the Site-scoped ChatGPT user ID. To add a member, grant viewer access through
+Sites sharing and add their ChatGPT email on FridgeFlow's Members screen. The app
+redeems that invitation when the member opens the Site.
+
+The Sites database starts empty. Treat a move from Pi to Sites as a data cutover.
+Preserve numeric IDs and relationships when importing users, households,
+memberships, invites, stores, and grocery items. Convert timestamps to UTC ISO
+strings. Google sessions should be discarded. Set ChatGPT user IDs only after
+confirming each account; those IDs are specific to the published Site.

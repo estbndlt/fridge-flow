@@ -4,3 +4,14 @@
 .env.prod
 coverage.out
 dist
+
+# Local deployment settings and browser captures
+/.openai/hosting.json
+/.openai/hosting.json.tmp
+/output/
+/.dev.vars*
+.env
+.env.*
+!.env.example
+!.env.local.example
+!.env.pi.example
