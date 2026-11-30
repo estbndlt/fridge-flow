@@ -1105,7 +1105,8 @@ button:disabled {
   }
 }
 
-@media (display-mode: standalone) {
+/* Apply the same shell before and after a phone reports standalone mode. */
+@media (max-width: 719px), (hover: none) and (pointer: coarse), (display-mode: standalone) {
   html {
     background: var(--bg-alt);
     overflow: hidden;
@@ -1134,6 +1135,10 @@ button:disabled {
     align-content: start;
     padding: 12px 16px;
     overflow-y: auto;
+  }
+
+  .app-shell > * {
+    animation: none;
   }
 
   .app-shell--guest {
