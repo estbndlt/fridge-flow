@@ -8,6 +8,9 @@ const files = {
   "/static/fonts/manrope-latin.woff2": ["font/woff2", "web/static/fonts/manrope-latin.woff2"],
   "/static/manifest.webmanifest": ["application/manifest+json", "web/static/manifest.webmanifest"],
   "/static/icons/icon.svg": ["image/svg+xml", "web/static/icons/icon.svg"],
+  "/static/icons/apple-touch-icon.png": ["image/png", "web/static/icons/apple-touch-icon.png"],
+  "/static/icons/icon-192.png": ["image/png", "web/static/icons/icon-192.png"],
+  "/static/icons/icon-512.png": ["image/png", "web/static/icons/icon-512.png"],
   "/sw.js": ["text/javascript; charset=utf-8", "sites/sw.js"],
 };
 const assets = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([path, [type, source]]) =>
