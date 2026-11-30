@@ -2,9 +2,13 @@ const escape = (value) => String(value ?? "").replace(/[&<>"']/g, (character) =>
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 })[character]);
 
-const timestamp = (value) => new Intl.DateTimeFormat("en-US", {
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium", timeStyle: "short", timeZone: "America/Los_Angeles",
-}).format(new Date(value));
+});
+const timestamp = (value) => {
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? dateFormatter.format(date) : "";
+};
 
 export const views = {
   page_start: (data) => `
@@ -134,7 +138,7 @@ ${views.flash(data)}
     <p class="section-banner__copy">Keep regulars close so you can bring them back to the live list in one tap.</p>
   </div>
 </section>
-<section id="history-panel" data-poll-url="/history?fragment=1" data-poll-interval="${escape(data.PollSeconds)}">
+<section id="history-panel" data-poll-url="/history?fragment=1&amp;page=${escape(data.HistoryPage)}" data-poll-interval="${escape(data.PollSeconds)}">
   ${views.history_fragment(data)}
 </section>
 ${views.page_end(data)}
@@ -147,7 +151,9 @@ ${!(data.Items.length) ? `
 </section>
 ` : `
 <div class="receipt-list">
-  ${data.Items.map((row1) => `
+  ${data.Items.map((row1) => {
+    const purchasedAt = row1.PurchasedAt ? timestamp(row1.PurchasedAt) : "";
+    return `
   <article class="receipt-row">
     <div class="receipt-row__main">
       <div class="item-row__headline">
@@ -157,7 +163,7 @@ ${!(data.Items.length) ? `
       <div class="item-row__meta">
         <div class="receipt-row__meta-line">
           <span class="count-chip count-chip--muted">${escape(row1.StoreName)}</span>
-          ${row1.PurchasedAt ? `<span class="receipt-row__timestamp">Bought ${escape(timestamp(row1.PurchasedAt))}</span>` : ""}
+          ${purchasedAt ? `<span class="receipt-row__timestamp">Bought ${escape(purchasedAt)}</span>` : ""}
         </div>
         ${row1.Notes ? `<p>${escape(row1.Notes)}</p>` : ""}
       </div>
@@ -168,9 +174,16 @@ ${!(data.Items.length) ? `
       </form>
     </div>
   </article>
-  `).join("")}
+    `;
+  }).join("")}
 </div>
 `}
+${data.HistoryPage > 1 || data.HasOlderPurchases ? `
+<nav class="button-row history-pagination" aria-label="Purchase history pages">
+  ${data.HistoryPage > 1 ? `<a class="secondary-button" href="/history?page=${data.HistoryPage - 1}">Newer purchases</a>` : ""}
+  ${data.HasOlderPurchases ? `<a class="secondary-button" href="/history?page=${data.HistoryPage + 1}">Older purchases</a>` : ""}
+</nav>
+` : ""}
 `,
   home: (data) => `
 ${views.page_start(data)}

@@ -1125,3 +1125,7 @@ button:disabled {
     margin-inline: auto;
   }
 }
+
+.history-pagination {
+  margin-block: 16px;
+}

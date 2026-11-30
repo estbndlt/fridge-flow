@@ -1,5 +1,6 @@
 import { views } from "./views.mjs";
 
+const historyPageSize = 30;
 const now = "strftime('%Y-%m-%dT%H:%M:%fZ','now')";
 const memberQuery = `
   SELECT u.id AS ID, m.household_id AS HouseholdID, m.role AS Role, h.name AS HouseholdName
@@ -129,15 +130,26 @@ async function readPage(url, db, member) {
     if (!data.Store) return respond("Store not found.", 404);
   }
   if (view === "home" || view === "focus" || view === "history") {
+    const isHistory = view === "history";
+    const page = Number(url.searchParams.get("page"));
+    const historyPage = Number.isSafeInteger(page) && page > 0 && page <= Math.floor(Number.MAX_SAFE_INTEGER / historyPageSize)
+      ? page : 1;
     const filter = {
       home: "g.status = 'active' AND s.archived = 0 ORDER BY lower(s.name), g.created_at DESC, g.id DESC",
       focus: "g.status = 'active' AND s.id = ? ORDER BY g.created_at DESC, g.id DESC",
-      history: "g.status = 'purchased' ORDER BY g.purchased_at DESC, g.created_at DESC, g.id DESC",
+      history: "g.status = 'purchased' ORDER BY g.purchased_at DESC, g.created_at DESC, g.id DESC LIMIT ? OFFSET ?",
     };
+    const parameters = focus ? [data.Store.ID] : [];
+    if (isHistory) parameters.push(historyPageSize + 1, (historyPage - 1) * historyPageSize);
     data.Items = await all(`SELECT g.id AS ID, g.name AS Name, g.quantity_text AS QuantityText, g.notes AS Notes,
       s.id AS StoreID, s.name AS StoreName, g.purchased_at AS PurchasedAt
       FROM grocery_items g JOIN stores s ON s.id = g.store_id
-      WHERE g.household_id = ? AND ${filter[view]}`, household, ...(focus ? [data.Store.ID] : []));
+      WHERE g.household_id = ? AND ${filter[view]}`, household, ...parameters);
+    if (isHistory) {
+      data.HistoryPage = historyPage;
+      data.HasOlderPurchases = data.Items.length > historyPageSize;
+      if (data.HasOlderPurchases) data.Items.pop();
+    }
   }
   if (view === "home") {
     data.Stores = data.Stores.filter((store) => !store.Archived);
