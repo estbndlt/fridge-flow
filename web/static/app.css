@@ -1154,6 +1154,13 @@ button:disabled {
   }
 }
 
+/* Installed apps do not need the browser's extra bottom safe-area gap. */
+@media (display-mode: standalone) {
+  body {
+    padding-bottom: 8px;
+  }
+}
+
 .history-pagination {
   margin-block: 16px;
 }
