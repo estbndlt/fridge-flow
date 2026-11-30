@@ -1088,11 +1088,34 @@ button:disabled {
   justify-self: start;
 }
 
+@media (max-width: 479px) {
+  .shell-bar {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .shell-bar__actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .shell-badge {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (display-mode: standalone) {
+  html {
+    background: var(--bg-alt);
+    overflow: hidden;
+  }
+
   body {
-    height: 100vh;
-    height: 100dvh;
+    position: fixed;
+    inset: 0;
     min-height: 0;
+    background-attachment: scroll;
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;
     gap: 8px;
