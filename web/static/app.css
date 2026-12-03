@@ -1154,27 +1154,19 @@ button:disabled {
   }
 }
 
+/* Let the Home Screen app use the document height. The list scrolls
+   inside the grid, so the dock stays visible without fixing the body. */
 @media (display-mode: standalone) {
-  /* Match the area behind the dock to its background on iOS. */
-  html:has(.bottom-dock) {
-    background: linear-gradient(var(--bg-alt) 70%, var(--nav) 70%);
+  html {
+    height: 100%;
+    overflow: visible;
   }
 
   body {
-    bottom: auto;
-    height: 100vh;
-    height: 100dvh;
-    padding-bottom: 0;
-  }
-
-  .bottom-dock {
-    width: 100%;
-    padding-inline: max(16px, calc((100% - 800px) / 2));
-    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
-    background: var(--nav);
-    border-inline: 0;
-    border-bottom: 0;
-    border-radius: 0;
+    position: relative;
+    inset: auto;
+    height: 100%;
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px));
   }
 }
 
