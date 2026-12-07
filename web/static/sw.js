@@ -1,4 +1,4 @@
-const CACHE_NAME = "fridgeflow-v2";
+const CACHE_NAME = "fridgeflow-v3";
 const STATIC_ASSETS = [
   "/static/app.css",
   "/static/app.js",
